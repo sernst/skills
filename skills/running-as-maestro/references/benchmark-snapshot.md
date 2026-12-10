@@ -4,9 +4,9 @@ Generated supporting evidence for maestro model/effort selection. Compare only
 within a source and version; task-specific judgment and the current roster remain
 authoritative. `★` marks the point-estimate cost/performance Pareto frontier.
 
-- Retrieved after semantic change: `2026-12-05T17:57:18Z`
+- Retrieved after semantic change: `2026-12-10T00:04:31Z`
 - Parser version: `6`
-- Normalized SHA-256: `c7c79e343cd63a59689df1e1caa9fd368e2a647dad24ddfc7b5d45854c0cabf6`
+- Normalized SHA-256: `e5ca88bd5b1f2caa91ad04e1369560f9e99b3ea8b71f05b67adb3be980a92560`
 - Scores and costs are source-reported; no composite or cross-source ranking is calculated.
 
 ## DeepSWE
@@ -92,7 +92,7 @@ Shared harness: `mini-swe-agent` · configuration is derived from model + effort
 
 ## CursorBench
 
-Source: [CursorBench](https://cursor.com/cursorbench) · version `4.1` · source updated `2026-11-18` · normalized SHA-256 `6b5b4baebcd0dc8a8123053ab385656a7ef03b5c6619467298ff58cdd9052b5e`
+Source: [CursorBench](https://cursor.com/cursorbench) · version `4.1` · source updated `2026-11-18` · normalized SHA-256 `eff75a9cda29f329f8259d12c90b1e32b8556a24e58a6a4d7a99c31f88f6b4aa`
 
 Metric: `score` · Ambiguous, multi-file tasks from real Cursor sessions. No uncertainty or sample count is published; small score differences may not be meaningful.
 
@@ -134,17 +134,21 @@ Shared harness/config: `Cursor benchmark agent` · `published CursorBench config
 | Grok 4.7 | Extra High | 48.60% | $10.190 | — |  |
 | Haiku 5.5 | Max | 48.40% | $1.140 | — |  |
 | Gemini 4 Argon | Low | 47.90% | $7.960 | — |  |
-| GPT-6.1 Terra | High | 46.70% | $0.550 | — | ★ |
+| Muse Ember 1.1 | Max | 47.10% | $0.060 | — | ★ |
+| GPT-6.1 Terra | High | 46.70% | $0.550 | — |  |
 | Gemini 4 Hydrogen | Medium | 46.40% | $1.280 | — |  |
+| Muse Ember 1.1 | Extra High | 46.20% | $0.050 | — | ★ |
 | Grok 4.7 | High | 46.00% | $6.880 | — |  |
+| Muse Ember 1.1 | High | 45.80% | $0.040 | — | ★ |
 | GPT-6.2 Astra | Low | 45.70% | $1.570 | — |  |
 | Gemini 4 Neon | Low | 45.50% | $1.260 | — |  |
 | Haiku 5.5 | Extra High | 45.20% | $0.560 | — |  |
 | GPT-6.1 Sol | Max | 45.20% | $1.130 | — |  |
 | Grok 4.6 | Extra High | 44.30% | $5.260 | — |  |
 | Sonnet 5.5 | High | 43.80% | $1.410 | — |  |
-| GPT-6.1 Terra | Medium | 43.60% | $0.370 | — | ★ |
+| GPT-6.1 Terra | Medium | 43.60% | $0.370 | — |  |
 | Opus 5.5 | Low | 42.70% | $1.430 | — |  |
+| Muse Ember 1.1 | Medium | 42.50% | $0.030 | — | ★ |
 | Grok 4.7 | Medium | 42.50% | $5.520 | — |  |
 | GPT-6.1 Sol | Extra High | 42.10% | $0.860 | — |  |
 | Muse Spark 1.3 | Max | 41.90% | $2.890 | — |  |
@@ -153,30 +157,31 @@ Shared harness/config: `Cursor benchmark agent` · `published CursorBench config
 | Grok 4.6 | High | 41.30% | $4.280 | — |  |
 | GPT-5.6 Sol | Max | 40.90% | $7.600 | — |  |
 | Grok 4.6 | Medium | 38.90% | $2.590 | — |  |
-| GPT-6.2 Sol | Low | 38.40% | $0.360 | — | ★ |
-| Haiku 5.5 | High | 37.50% | $0.310 | — | ★ |
+| Muse Ember 1.1 | Low | 38.60% | $0.020 | — | ★ |
+| GPT-6.2 Sol | Low | 38.40% | $0.360 | — |  |
+| Haiku 5.5 | High | 37.50% | $0.310 | — |  |
 | GPT-5.6 Sol | Extra High | 37.40% | $4.320 | — |  |
 | GPT-6.1 Sol | Low | 36.70% | $0.430 | — |  |
-| GPT-6.1 Terra | Low | 34.90% | $0.170 | — | ★ |
+| GPT-6.1 Terra | Low | 34.90% | $0.170 | — |  |
 | Muse Spark 1.3 | Extra High | 34.60% | $2.330 | — |  |
 | Sonnet 5.5 | Medium | 34.30% | $0.630 | — |  |
 | Haiku 5.5 | Medium | 34.20% | $0.170 | — |  |
 | GPT-5.6 Sol | High | 33.20% | $3.000 | — |  |
 | Grok 4.6 | Low | 33.10% | $1.760 | — |  |
-| GPT-6 Luna | Max | 32.80% | $0.150 | — | ★ |
+| GPT-6 Luna | Max | 32.80% | $0.150 | — |  |
 | GPT-6.1 Terra None | default | 32.50% | $0.390 | — |  |
 | Muse Spark 1.3 | High | 32.10% | $1.970 | — |  |
 | Sonnet 5.5 | Low | 31.80% | $0.440 | — |  |
 | Grok 4.7 | Low | 31.50% | $2.730 | — |  |
 | Muse Spark 1.3 | Medium | 31.30% | $1.750 | — |  |
-| GPT-6 Luna | Extra High | 31.00% | $0.110 | — | ★ |
-| GPT-6 Luna | High | 28.90% | $0.100 | — | ★ |
+| GPT-6 Luna | Extra High | 31.00% | $0.110 | — |  |
+| GPT-6 Luna | High | 28.90% | $0.100 | — |  |
 | GPT-5.6 Sol | Medium | 28.70% | $1.970 | — |  |
-| Haiku 5.5 | Low | 27.80% | $0.080 | — | ★ |
+| Haiku 5.5 | Low | 27.80% | $0.080 | — |  |
 | Muse Spark 1.3 | Low | 27.50% | $1.130 | — |  |
-| GPT-6 Luna | Medium | 25.50% | $0.070 | — | ★ |
+| GPT-6 Luna | Medium | 25.50% | $0.070 | — |  |
 | Gemini 4 Hydrogen | Low | 23.90% | $0.280 | — |  |
 | GPT-5.6 Sol | Low | 23.00% | $0.980 | — |  |
 | Muse Spark 1.3 | Minimal | 21.30% | $0.690 | — |  |
-| GPT-6 Luna | Low | 15.60% | $0.020 | — | ★ |
+| GPT-6 Luna | Low | 15.60% | $0.020 | — |  |
 | GPT-6 Luna None | default | 12.10% | $0.100 | — |  |
