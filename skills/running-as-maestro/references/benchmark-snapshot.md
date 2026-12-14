@@ -4,9 +4,9 @@ Generated supporting evidence for maestro model/effort selection. Compare only
 within a source and version; task-specific judgment and the current roster remain
 authoritative. `★` marks the point-estimate cost/performance Pareto frontier.
 
-- Retrieved after semantic change: `2026-12-10T00:04:31Z`
+- Retrieved after semantic change: `2026-12-14T00:52:44Z`
 - Parser version: `6`
-- Normalized SHA-256: `e5ca88bd5b1f2caa91ad04e1369560f9e99b3ea8b71f05b67adb3be980a92560`
+- Normalized SHA-256: `fc3ceb035e9aa2ef66df77f3e639ff9ce0967ac8397fbb743f8d9900fa5843aa`
 - Scores and costs are source-reported; no composite or cross-source ranking is calculated.
 
 ## DeepSWE
@@ -92,7 +92,7 @@ Shared harness: `mini-swe-agent` · configuration is derived from model + effort
 
 ## CursorBench
 
-Source: [CursorBench](https://cursor.com/cursorbench) · version `4.1` · source updated `2026-11-18` · normalized SHA-256 `eff75a9cda29f329f8259d12c90b1e32b8556a24e58a6a4d7a99c31f88f6b4aa`
+Source: [CursorBench](https://cursor.com/cursorbench) · version `4.1` · source updated `2026-11-18` · normalized SHA-256 `96ff48ce231e1638d81353192a90e4c6cdb6130956fe820fc98b4a536a618bb8`
 
 Metric: `score` · Ambiguous, multi-file tasks from real Cursor sessions. No uncertainty or sample count is published; small score differences may not be meaningful.
 
@@ -100,11 +100,14 @@ Shared harness/config: `Cursor benchmark agent` · `published CursorBench config
 
 | model | effort | score | avg cost/task | uncertainty / sample | Pareto |
 | --- | --- | ---: | ---: | --- | :---: |
+| GPT-6.3 Astra | Max | 67.70% | $11.360 | — | ★ |
 | Gemini 4 Neon | Extra High | 65.40% | $10.670 | — | ★ |
 | GPT-6.2 Astra | Max | 65.20% | $8.120 | — | ★ |
-| Gemini 4 Neon | High | 63.70% | $6.540 | — | ★ |
+| GPT-6.3 Astra | Extra High | 64.40% | $6.490 | — | ★ |
+| Gemini 4 Neon | High | 63.70% | $6.540 | — |  |
 | GPT-6.2 Astra | Extra High | 63.10% | $6.440 | — | ★ |
 | GPT-6.2 Astra | High | 62.80% | $5.360 | — | ★ |
+| GPT-6.3 Astra | High | 62.10% | $4.270 | — | ★ |
 | Gemini 4 Carbon | High | 61.50% | $8.520 | — |  |
 | Gemini 4 Hydrogen | Extra High | 61.40% | $8.090 | — |  |
 | Fable 5.2 | Max | 61.30% | $48.110 | — |  |
@@ -116,6 +119,7 @@ Shared harness/config: `Cursor benchmark agent` · `published CursorBench config
 | GPT-6.2 Sol | Max | 57.30% | $1.670 | — | ★ |
 | Gemini 4 Hydrogen | High | 57.30% | $4.570 | — |  |
 | Opus 5.5 | Extra High | 56.70% | $6.540 | — |  |
+| GPT-6.3 Astra | Medium | 56.50% | $1.860 | — |  |
 | Gemini 4 Argon | High | 56.50% | $9.140 | — |  |
 | Fable 5.2 | High | 56.50% | $10.510 | — |  |
 | Gemini 4 Argon | Medium | 55.80% | $7.640 | — |  |
@@ -144,6 +148,7 @@ Shared harness/config: `Cursor benchmark agent` · `published CursorBench config
 | Gemini 4 Neon | Low | 45.50% | $1.260 | — |  |
 | Haiku 5.5 | Extra High | 45.20% | $0.560 | — |  |
 | GPT-6.1 Sol | Max | 45.20% | $1.130 | — |  |
+| GPT-6.3 Astra | Low | 44.50% | $0.710 | — |  |
 | Grok 4.6 | Extra High | 44.30% | $5.260 | — |  |
 | Sonnet 5.5 | High | 43.80% | $1.410 | — |  |
 | GPT-6.1 Terra | Medium | 43.60% | $0.370 | — |  |
