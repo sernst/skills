@@ -4,9 +4,9 @@ Generated supporting evidence for maestro model/effort selection. Compare only
 within a source and version; task-specific judgment and the current roster remain
 authoritative. `★` marks the point-estimate cost/performance Pareto frontier.
 
-- Retrieved after semantic change: `2026-12-19T14:58:27Z`
+- Retrieved after semantic change: `2026-12-22T16:43:44Z`
 - Parser version: `6`
-- Normalized SHA-256: `3c58cafd33b5f24bb875875149c0c6c3c675fd86eb68ff166b8474b767d23437`
+- Normalized SHA-256: `67bb87fcc8c4f8ff629a9c8992d64f4c96664cb3adf16d11c574d11905fa67a8`
 - Scores and costs are source-reported; no composite or cross-source ranking is calculated.
 
 ## DeepSWE
@@ -92,7 +92,7 @@ Shared harness: `mini-swe-agent` · configuration is derived from model + effort
 
 ## CursorBench
 
-Source: [CursorBench](https://cursor.com/cursorbench) · version `4.1` · source updated `2026-11-18` · normalized SHA-256 `ff937045eb64d7fee6462814f36ce2a847fa9f5140885bb4ae113f2a79eea121`
+Source: [CursorBench](https://cursor.com/cursorbench) · version `4.1` · source updated `2026-11-18` · normalized SHA-256 `cc69773b8a91fffae2393f867beb1b4471c3807a6c88f169665b5fd1e26ad48a`
 
 Metric: `score` · Ambiguous, multi-file tasks from real Cursor sessions. No uncertainty or sample count is published; small score differences may not be meaningful.
 
@@ -104,6 +104,7 @@ Shared harness/config: `Cursor benchmark agent` · `published CursorBench config
 | Gemini Neon | Extra High | 65.40% | $10.670 | — | ★ |
 | GPT-6.2 Astra | Max | 65.20% | $8.120 | — | ★ |
 | GPT-6.3 Astra | Extra High | 64.40% | $6.490 | — | ★ |
+| Opus 5.6 | Max | 63.90% | $15.620 | — |  |
 | Gemini Neon | High | 63.70% | $6.540 | — |  |
 | GPT-6.2 Astra | Extra High | 63.10% | $6.440 | — | ★ |
 | GPT-6.2 Astra | High | 62.80% | $5.360 | — | ★ |
@@ -111,14 +112,20 @@ Shared harness/config: `Cursor benchmark agent` · `published CursorBench config
 | Gemini Carbon | High | 61.50% | $8.520 | — |  |
 | Gemini Hydrogen | Extra High | 61.40% | $8.090 | — |  |
 | Fable 5.2 | Max | 61.30% | $48.110 | — |  |
+| Opus 5.6 | High | 61.00% | $3.250 | — | ★ |
+| Opus 5.6 | Extra High | 60.90% | $4.620 | — |  |
 | Gemini Carbon | Medium | 60.40% | $7.220 | — |  |
-| GPT-6.2 Astra | Medium | 58.80% | $3.170 | — | ★ |
+| Opus 5.6 | Low | 58.90% | $2.270 | — | ★ |
+| Sonnet 5.6 | Max | 58.90% | $6.240 | — |  |
+| GPT-6.2 Astra | Medium | 58.80% | $3.170 | — |  |
 | Fable 5.2 | Extra High | 58.80% | $17.840 | — |  |
+| Opus 5.6 | Medium | 58.60% | $2.560 | — |  |
 | Opus 5.5 | Max | 58.10% | $11.880 | — |  |
-| Gemini Neon | Medium | 57.70% | $3.070 | — | ★ |
+| Gemini Neon | Medium | 57.70% | $3.070 | — |  |
 | Gemini Helium | Extra High | 57.40% | $2.010 | — | ★ |
 | GPT-6.2 Sol | Max | 57.30% | $1.670 | — | ★ |
 | Gemini Hydrogen | High | 57.30% | $4.570 | — |  |
+| Sonnet 5.6 | Extra High | 57.00% | $2.570 | — |  |
 | Opus 5.5 | Extra High | 56.70% | $6.540 | — |  |
 | GPT-6.3 Astra | Medium | 56.50% | $1.860 | — |  |
 | Gemini Argon | High | 56.50% | $9.140 | — |  |
@@ -131,17 +138,21 @@ Shared harness/config: `Cursor benchmark agent` · `published CursorBench config
 | Sonnet 5.5 | Max | 54.40% | $8.630 | — |  |
 | Fable 5.2 | Medium | 54.20% | $5.010 | — |  |
 | GPT-6.2 Sol | Extra High | 53.80% | $1.230 | — | ★ |
+| Sonnet 5.6 | High | 53.70% | $1.570 | — |  |
 | Fable 5.2 | Low | 53.40% | $4.260 | — |  |
 | GPT-6.2 Sol | High | 53.00% | $1.060 | — | ★ |
+| Sonnet 5.6 | Medium | 51.10% | $0.920 | — | ★ |
 | GPT-6.2 Sol | Medium | 50.50% | $0.790 | — | ★ |
 | Opus 5.5 | Medium | 50.00% | $2.850 | — |  |
 | Sonnet 5.5 | Extra High | 49.90% | $3.130 | — |  |
 | GPT-6.1 Terra | Extra High | 49.40% | $0.780 | — | ★ |
 | Grok 4.7 | Extra High | 48.60% | $10.190 | — |  |
+| Sonnet 5.6 | Low | 48.50% | $0.720 | — | ★ |
 | Haiku 5.5 | Max | 48.40% | $1.140 | — |  |
 | Gemini Argon | Low | 47.90% | $7.960 | — |  |
 | Muse Ember 1.1 | Max | 47.10% | $0.060 | — | ★ |
 | GPT-6.1 Terra | High | 46.70% | $0.550 | — |  |
+| Amazon Ergo | default | 46.60% | $1.570 | — |  |
 | Gemini Hydrogen | Medium | 46.40% | $1.280 | — |  |
 | Muse Ember 1.1 | Extra High | 46.20% | $0.050 | — | ★ |
 | Grok 4.7 | High | 46.00% | $6.880 | — |  |
