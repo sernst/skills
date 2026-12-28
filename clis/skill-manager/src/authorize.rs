@@ -13,7 +13,7 @@
 //!   token are read off rendered option lines.
 //!
 //! A progressive, multi-prompt sequence is composed by calling
-//! [`Authorizer`](crate::authorize::Authorizer) once per dimension and
+//! [`Authorizer`] once per dimension and
 //! re-rendering a narrowed plan in between; the helper deliberately holds no
 //! cross-prompt state so that narrowing stays the caller's explicit, testable
 //! step.

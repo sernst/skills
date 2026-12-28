@@ -8,16 +8,16 @@
 //!
 //! The model separates the two things a plan can contain:
 //!
-//! * **Answers** — [`PlannedAction`](crate::review::PlannedAction)s already
-//!   decided against a [`Destination`](crate::review::Destination), plus
+//! * **Answers** — [`PlannedAction`]s already
+//!   decided against a [`Destination`], plus
 //!   [`PlanRow::availability`](crate::review::PlanRow::availability), which
 //!   records only that an item *exists* somewhere. Availability is deliberately
 //!   not an action: `remove` must be able to show where a skill lives before
 //!   anything has been chosen, and rendering that as an action would claim an
 //!   operation the user never authorized.
-//! * **Questions** — [`Decision`](crate::review::Decision)s, each one
+//! * **Questions** — [`Decision`]s, each one
 //!   unresolved authorization dimension with its own alternatives. A
-//!   [`DecisionOption`](crate::review::DecisionOption) carries its own
+//!   [`DecisionOption`] carries its own
 //!   consequence preview, including nested destination-level previews, so
 //!   `import` can show what every candidate source copy would propagate before
 //!   the first prompt. Answering a dimension sets
@@ -25,7 +25,7 @@
 //!   dimension is gated out of every later render.
 //!
 //! The model is also destination-generic. A
-//! [`Destination`](crate::review::Destination) is one place a plan can write:
+//! [`Destination`] is one place a plan can write:
 //! a target/scope deployment for `load`, `update`, and `remove`; an arbitrary
 //! filesystem path for `copy`; and a canonical source collection for `import`.
 //! Destinations that share a
