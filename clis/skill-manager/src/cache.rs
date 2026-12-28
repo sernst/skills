@@ -7,12 +7,12 @@ use std::sync::Arc;
 use std::thread;
 use std::time::Duration;
 
-use chrono::{DateTime, Utc};
 use flate2::read::GzDecoder;
 use reqwest::StatusCode;
 use reqwest::blocking::{Client, Response};
 use serde::{Deserialize, Serialize};
 use tar::Archive;
+use time::UtcDateTime;
 
 use crate::config::{ConfigRepository, DEFAULT_CACHE_TTL_HOURS, acquire_lock, source_reference};
 use crate::domain::{ResolvedSource, SourceEntry, SourceType};
@@ -29,7 +29,8 @@ const MAX_COMPONENT_UNITS: usize = 255;
 #[derive(Clone, Debug, Deserialize, Serialize)]
 pub struct CacheMetadata {
     /// RFC3339 download completion time.
-    pub fetched_at: DateTime<Utc>,
+    #[serde(with = "crate::timestamp")]
+    pub fetched_at: UtcDateTime,
     /// Exact branch, tag, or commit downloaded.
     pub resolved_ref: String,
     /// Normalized GitHub owner associated with the cached content.
@@ -62,7 +63,7 @@ struct CacheJournal {
 /// Time boundary used by cache freshness and metadata tests.
 pub trait Clock {
     /// Return the current UTC instant.
-    fn now(&self) -> DateTime<Utc>;
+    fn now(&self) -> UtcDateTime;
 }
 
 /// Production UTC clock.
@@ -70,8 +71,8 @@ pub trait Clock {
 pub struct SystemClock;
 
 impl Clock for SystemClock {
-    fn now(&self) -> DateTime<Utc> {
-        Utc::now()
+    fn now(&self) -> UtcDateTime {
+        UtcDateTime::now()
     }
 }
 
@@ -105,16 +106,22 @@ pub struct ReqwestGitHubTransport {
     codeload_base: String,
 }
 
+#[expect(
+    deprecated,
+    reason = "rustls 0.23 deprecates ring for lack of post-quantum support, but our TLS policy explicitly selects ring"
+)]
+fn ring_provider() -> Arc<rustls::crypto::CryptoProvider> {
+    Arc::new(rustls::crypto::ring::default_provider())
+}
+
 fn tls_client_config(
     roots: rustls::RootCertStore,
 ) -> std::result::Result<rustls::ClientConfig, rustls::Error> {
     // Reqwest 0.13 defaults to platform trust and aws-lc. Keep the previous
     // rustls-tls policy: Mozilla roots, ring, TLS 1.2/1.3, and full verification.
-    rustls::ClientConfig::builder_with_provider(std::sync::Arc::new(
-        rustls::crypto::ring::default_provider(),
-    ))
-    .with_safe_default_protocol_versions()
-    .map(|builder| builder.with_root_certificates(roots).with_no_client_auth())
+    rustls::ClientConfig::builder_with_provider(ring_provider())
+        .with_safe_default_protocol_versions()
+        .map(|builder| builder.with_root_certificates(roots).with_no_client_auth())
 }
 
 fn github_client_builder() -> Result<reqwest::blocking::ClientBuilder> {
@@ -473,11 +480,7 @@ fn cache_identity_matches(metadata: &CacheMetadata, source: &SourceEntry) -> boo
 }
 
 fn cache_is_fresh<C: Clock>(clock: &C, metadata: &CacheMetadata, ttl: i64) -> bool {
-    clock
-        .now()
-        .signed_duration_since(metadata.fetched_at)
-        .num_seconds()
-        < ttl.saturating_mul(3600)
+    (clock.now() - metadata.fetched_at).whole_seconds() < ttl.saturating_mul(3600)
 }
 
 fn resolved_cached(source: &SourceEntry, content: &Path) -> Result<ResolvedSource> {
@@ -886,8 +889,8 @@ mod tests {
     use std::thread;
     use std::time::Duration;
 
-    use chrono::{DateTime, TimeZone, Utc};
     use reqwest::StatusCode;
+    use time::UtcDateTime;
 
     use super::{
         CacheJournal, CacheMetadata, CacheSwapState, Clock, GitHubTransport, MAX_COMPRESSED_BYTES,
@@ -897,10 +900,10 @@ mod tests {
     };
     use crate::config::source_from_reference;
 
-    struct FixedClock(DateTime<Utc>);
+    struct FixedClock(UtcDateTime);
 
     impl Clock for FixedClock {
-        fn now(&self) -> DateTime<Utc> {
+        fn now(&self) -> UtcDateTime {
             self.0
         }
     }
@@ -984,22 +987,20 @@ mod tests {
         listener
             .set_nonblocking(true)
             .unwrap_or_else(|error| unreachable!("{error}"));
-        let config = rustls::ServerConfig::builder_with_provider(std::sync::Arc::new(
-            rustls::crypto::ring::default_provider(),
-        ))
-        .with_protocol_versions(&[protocol])
-        .unwrap_or_else(|error| unreachable!("{error}"))
-        .with_no_client_auth()
-        .with_single_cert(
-            vec![rustls::pki_types::CertificateDer::from(
-                certificate.to_vec(),
-            )],
-            rustls::pki_types::PrivatePkcs8KeyDer::from(
-                include_bytes!("../tests/fixtures/tls/server-key.der").to_vec(),
+        let config = rustls::ServerConfig::builder_with_provider(super::ring_provider())
+            .with_protocol_versions(&[protocol])
+            .unwrap_or_else(|error| unreachable!("{error}"))
+            .with_no_client_auth()
+            .with_single_cert(
+                vec![rustls::pki_types::CertificateDer::from(
+                    certificate.to_vec(),
+                )],
+                rustls::pki_types::PrivatePkcs8KeyDer::from(
+                    include_bytes!("../tests/fixtures/tls/server-key.der").to_vec(),
+                )
+                .into(),
             )
-            .into(),
-        )
-        .unwrap_or_else(|error| unreachable!("{error}"));
+            .unwrap_or_else(|error| unreachable!("{error}"));
         let handle = thread::spawn(move || {
             let deadline = std::time::Instant::now() + Duration::from_secs(5);
             let socket = loop {
@@ -1172,13 +1173,25 @@ mod tests {
     }
 
     #[test]
+    fn legacy_cache_timestamp_preserves_fractional_seconds() -> Result<(), serde_json::Error> {
+        let metadata: CacheMetadata = serde_json::from_str(
+            r#"{
+            "fetched_at":"2026-07-25T12:00:00.123456700Z",
+            "resolved_ref":"main","owner":"acme","repo":"skills","ref":null,"repo_path":null
+        }"#,
+        )?;
+        assert_eq!(
+            serde_json::json!(metadata)["fetched_at"],
+            "2026-07-25T12:00:00.123456700Z"
+        );
+        Ok(())
+    }
+
+    #[test]
     fn freshness_metadata_and_status_classification_are_strict() {
         let root = tempfile::tempdir().unwrap_or_else(|error| unreachable!("{error}"));
         let path = root.path().join("metadata.json");
-        let fetched_at = Utc
-            .with_ymd_and_hms(2026, 7, 25, 12, 0, 0)
-            .single()
-            .unwrap_or_else(|| unreachable!("valid timestamp"));
+        let fetched_at = UtcDateTime::UNIX_EPOCH;
         let metadata = CacheMetadata {
             fetched_at,
             resolved_ref: "abc123".into(),
@@ -1191,12 +1204,12 @@ mod tests {
         let decoded = read_metadata(&path).unwrap_or_else(|| unreachable!("valid metadata"));
         assert_eq!(decoded.resolved_ref, "abc123");
         assert!(cache_is_fresh(
-            &FixedClock(fetched_at + chrono::Duration::minutes(59)),
+            &FixedClock(fetched_at + time::Duration::hours(1) - time::Duration::NANOSECOND),
             &decoded,
             1
         ));
         assert!(!cache_is_fresh(
-            &FixedClock(fetched_at + chrono::Duration::hours(1)),
+            &FixedClock(fetched_at + time::Duration::hours(1)),
             &decoded,
             1
         ));

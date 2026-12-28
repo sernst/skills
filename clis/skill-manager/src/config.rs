@@ -12,12 +12,12 @@ use std::{
     os::windows::ffi::{OsStrExt, OsStringExt},
 };
 
-use chrono::{DateTime, Utc};
 use fs2::FileExt;
 use indexmap::IndexMap;
 use serde::{Deserialize, Serialize};
 use serde_json::{Map, Value, json};
 use sha2::{Digest, Sha256};
+use time::UtcDateTime;
 use unicode_casefold::UnicodeCaseFold;
 use unicode_normalization::UnicodeNormalization;
 use url::Url;
@@ -112,7 +112,8 @@ pub struct BackupMetadata {
     /// Stable path-safe identifier.
     pub id: String,
     /// UTC creation timestamp.
-    pub created_at: DateTime<Utc>,
+    #[serde(with = "crate::timestamp")]
+    pub created_at: UtcDateTime,
     /// Operation that created the backup.
     pub reason: String,
     /// Configuration path represented by the record.
@@ -277,7 +278,7 @@ impl FileConfigRepository {
     fn create_backup_unlocked(&self, reason: &str, bytes: Option<&[u8]>) -> Result<ConfigBackup> {
         fs::create_dir_all(&self.backups_root)
             .map_err(|error| SkillManagerError::io(&self.backups_root, error))?;
-        let now = Utc::now();
+        let now = UtcDateTime::now();
         let safe_reason = reason
             .chars()
             .map(|character| {
@@ -292,7 +293,7 @@ impl FileConfigRepository {
             .to_owned();
         let prefix = format!(
             "{}-{}",
-            now.format("%Y%m%dT%H%M%S%.3fZ"),
+            crate::timestamp::backup_id(now),
             if safe_reason.is_empty() {
                 "backup"
             } else {
@@ -411,6 +412,10 @@ impl FileConfigRepository {
     }
 
     fn prune_backups_unlocked(&self, preserve_id: Option<&str>) -> Result<()> {
+        self.prune_backups_at(preserve_id, UtcDateTime::now())
+    }
+
+    fn prune_backups_at(&self, preserve_id: Option<&str>, now: UtcDateTime) -> Result<()> {
         let records = self.list_backups_unlocked()?;
         let canonical_root = if records.is_empty() {
             None
@@ -421,7 +426,7 @@ impl FileConfigRepository {
             )
         };
         let newest = records.last().map(|record| record.metadata.id.clone());
-        let cutoff = Utc::now() - chrono::Duration::days(30);
+        let cutoff = now - time::Duration::days(30);
         for record in records {
             if record.metadata.created_at >= cutoff
                 || Some(record.metadata.id.as_str()) == newest.as_deref()
@@ -2202,11 +2207,53 @@ mod tests {
         PathBuf::from("unused-manager-home")
     }
 
+    #[test]
+    fn legacy_backup_timestamps_round_trip() -> Result<(), serde_json::Error> {
+        for (input, canonical, millis) in [
+            ("2026-07-25T12:00:00Z", "2026-07-25T12:00:00Z", "000"),
+            (
+                "2026-07-25T12:00:00.120Z",
+                "2026-07-25T12:00:00.120Z",
+                "120",
+            ),
+            (
+                "2026-07-25T12:00:00.123400Z",
+                "2026-07-25T12:00:00.123400Z",
+                "123",
+            ),
+            (
+                "2026-07-25T12:00:00.123456700Z",
+                "2026-07-25T12:00:00.123456700Z",
+                "123",
+            ),
+            (
+                "2026-07-26T01:00:00.12+13:00",
+                "2026-07-25T12:00:00.120Z",
+                "120",
+            ),
+        ] {
+            let record: super::BackupMetadata = serde_json::from_value(json!({
+                "id": "legacy", "created_at": input, "reason": "test",
+                "original_path": "config.json", "present": false, "valid": true
+            }))?;
+            assert_eq!(json!(record)["created_at"], canonical);
+            assert_eq!(
+                crate::timestamp::backup_display(record.created_at),
+                "2026-07-25 12:00:00Z"
+            );
+            assert_eq!(
+                crate::timestamp::backup_id(record.created_at),
+                format!("20260725T120000.{millis}Z")
+            );
+        }
+        Ok(())
+    }
+
     fn write_absent_backup_record(
         repository: &FileConfigRepository,
         directory_name: &str,
         metadata_id: &str,
-        created_at: chrono::DateTime<chrono::Utc>,
+        created_at: time::UtcDateTime,
     ) {
         let directory = repository.backups_root.join(directory_name);
         std::fs::create_dir_all(&directory).unwrap_or_else(|error| unreachable!("{error}"));
@@ -2412,6 +2459,28 @@ mod tests {
     }
 
     #[test]
+    fn pruning_keeps_backups_exactly_thirty_days_old() -> Result<(), Box<dyn std::error::Error>> {
+        let home = tempfile::tempdir()?;
+        let repository = FileConfigRepository::new(home.path());
+        let now = time::UtcDateTime::UNIX_EPOCH;
+        let cutoff = now - time::Duration::days(30);
+        write_absent_backup_record(
+            &repository,
+            "expired",
+            "expired",
+            cutoff - time::Duration::NANOSECOND,
+        );
+        write_absent_backup_record(&repository, "boundary", "boundary", cutoff);
+        write_absent_backup_record(&repository, "newest", "newest", now);
+
+        repository.prune_backups_at(None, now)?;
+        assert!(!repository.backups_root.join("expired").exists());
+        assert!(repository.backups_root.join("boundary").exists());
+        assert!(repository.backups_root.join("newest").exists());
+        Ok(())
+    }
+
+    #[test]
     fn backup_metadata_cannot_redirect_pruning_outside_the_backup_root() {
         let home = tempfile::tempdir().unwrap_or_else(|error| unreachable!("{error}"));
         let repository = FileConfigRepository::new(home.path());
@@ -2419,7 +2488,7 @@ mod tests {
         std::fs::create_dir_all(&outside).unwrap_or_else(|error| unreachable!("{error}"));
         std::fs::write(outside.join("sentinel"), b"keep")
             .unwrap_or_else(|error| unreachable!("{error}"));
-        let old = chrono::Utc::now() - chrono::Duration::days(31);
+        let old = time::UtcDateTime::now() - time::Duration::days(31);
         for (directory, id) in [
             ("traversal", "../../outside"),
             ("windows-traversal", r"..\..\outside"),
@@ -2429,7 +2498,12 @@ mod tests {
             write_absent_backup_record(&repository, directory, id, old);
         }
         write_absent_backup_record(&repository, "old-valid", "old-valid", old);
-        write_absent_backup_record(&repository, "new-valid", "new-valid", chrono::Utc::now());
+        write_absent_backup_record(
+            &repository,
+            "new-valid",
+            "new-valid",
+            time::UtcDateTime::now(),
+        );
 
         let records = repository
             .list_backups_unlocked()
@@ -2454,9 +2528,14 @@ mod tests {
     fn ordinary_save_prunes_expired_backups_only_after_persistence_succeeds() {
         let successful_home = tempfile::tempdir().unwrap_or_else(|error| unreachable!("{error}"));
         let successful = FileConfigRepository::new(successful_home.path());
-        let expired = chrono::Utc::now() - chrono::Duration::days(31);
+        let expired = time::UtcDateTime::now() - time::Duration::days(31);
         write_absent_backup_record(&successful, "old-valid", "old-valid", expired);
-        write_absent_backup_record(&successful, "new-valid", "new-valid", chrono::Utc::now());
+        write_absent_backup_record(
+            &successful,
+            "new-valid",
+            "new-valid",
+            time::UtcDateTime::now(),
+        );
 
         ConfigRepository::save(&successful, successful.config_path(), &Config::default())
             .unwrap_or_else(|error| unreachable!("{error}"));
@@ -2467,7 +2546,7 @@ mod tests {
         let failed_home = tempfile::tempdir().unwrap_or_else(|error| unreachable!("{error}"));
         let failed = FileConfigRepository::new(failed_home.path());
         write_absent_backup_record(&failed, "old-valid", "old-valid", expired);
-        write_absent_backup_record(&failed, "new-valid", "new-valid", chrono::Utc::now());
+        write_absent_backup_record(&failed, "new-valid", "new-valid", time::UtcDateTime::now());
         let mut invalid = Config::default();
         invalid.targets.insert(
             "custom".into(),
@@ -2494,7 +2573,7 @@ mod tests {
         let repository = FileConfigRepository::new(home.path());
         let outside = home.path().join("outside");
         std::fs::create_dir_all(&outside).unwrap_or_else(|error| unreachable!("{error}"));
-        write_absent_backup_record(&repository, "real", "real", chrono::Utc::now());
+        write_absent_backup_record(&repository, "real", "real", time::UtcDateTime::now());
         symlink(&outside, repository.backups_root.join("linked-directory"))
             .unwrap_or_else(|error| unreachable!("{error}"));
         let linked_metadata = repository.backups_root.join("linked-metadata");

@@ -1102,11 +1102,7 @@ where
                         row.push(backup.metadata.id.clone());
                     }
                     row.extend([
-                        backup
-                            .metadata
-                            .created_at
-                            .format("%Y-%m-%d %H:%M:%SZ")
-                            .to_string(),
+                        crate::timestamp::backup_display(backup.metadata.created_at),
                         backup.metadata.reason.replace('-', " "),
                         if backup.metadata.valid {
                             "valid".into()
@@ -8341,7 +8337,7 @@ fn indented_key_values(values: &[(String, String)], indent: usize) -> Vec<String
 fn backup_data(backup: &ConfigBackup) -> Value {
     json!({
         "id": backup.metadata.id,
-        "created_at": backup.metadata.created_at,
+        "created_at": crate::timestamp::rfc3339(backup.metadata.created_at),
         "reason": backup.metadata.reason,
         "original_path": backup.metadata.original_path,
         "present": backup.metadata.present,

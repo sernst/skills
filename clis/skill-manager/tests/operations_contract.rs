@@ -2786,15 +2786,15 @@ fn seed_github_cache(home: &Path, skill: &str, body: &str) {
     fs::write(content.join("SKILL.md"), body).expect("write cached skill");
     fs::write(
         cache.join("metadata.json"),
-        serde_json::json!({
-            "fetched_at": chrono::Utc::now().to_rfc3339(),
-            "resolved_ref": "main",
-            "owner": "acme",
-            "repo": "skills",
-            "ref": null,
-            "repo_path": null
+        serde_json::to_vec(&skill_manager::cache::CacheMetadata {
+            fetched_at: time::UtcDateTime::now(),
+            resolved_ref: "main".into(),
+            owner: "acme".into(),
+            repo: "skills".into(),
+            source_ref: None,
+            repo_path: None,
         })
-        .to_string(),
+        .expect("serialize cache metadata"),
     )
     .expect("write cache metadata");
 }

@@ -17,29 +17,29 @@ name = "skill-manager"
 path = "src/main.rs"
 
 [dependencies]
-clap = { version = "4.6.7", features = ["derive", "env", "string"] }
-clap_complete = "4.6.11"
-clap_mangen = { version = "0.3.3", features = ["env"] }
-chrono = { version = "0.4.45", default-features = false, features = ["clock", "serde"] }
+clap = { version = "4.6.10", features = ["derive", "env", "string"] }
+clap_complete = "4.6.12"
+clap_mangen = { version = "0.3.4", features = ["env"] }
 home = "0.5.12"
-flate2 = "1.1.10"
+flate2 = "1.2.0"
 fs2 = "0.4.3"
 hex = "0.4.3"
-indexmap = { version = "2.14.2", features = ["serde"] }
+indexmap = { version = "2.15.0", features = ["serde"] }
 reqwest = { version = "0.13.5", default-features = false, features = ["blocking", "json", "rustls-no-provider"] }
-rustls = { version = "0.23.46", default-features = false, features = ["ring", "std", "tls12"] }
-serde = { version = "1.0.229", features = ["derive"] }
-serde_json = { version = "1.0.154", features = ["preserve_order"] }
-sha2 = "0.11.1"
-tar = "0.4.46"
+rustls = { version = "0.23.49", default-features = false, features = ["ring", "std", "tls12"] }
+serde = { version = "1.0.230", features = ["derive"] }
+serde_json = { version = "1.0.157", features = ["preserve_order"] }
+sha2 = "0.11.3"
+tar = "0.4.47"
 tempfile = "3.27.0"
-thiserror = "2.0.21"
+thiserror = "2.0.27"
+time = { version = "0.3.55", default-features = false, features = ["std", "parsing"] }
 unicode-casefold = "0.2.0"
 unicode-normalization = "0.1.26"
-unicode-width = "0.2.2"
-url = "2.5.8"
-walkdir = "2.5.0"
-webpki-roots = "1.0.11"
+unicode-width = "0.2.3"
+url = "2.5.9"
+walkdir = "3.1.1"
+webpki-roots = "1.0.12"
 
 [dev-dependencies]
 assert_cmd = "2.2.2"

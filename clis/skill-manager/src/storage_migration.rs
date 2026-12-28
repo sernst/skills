@@ -8,7 +8,6 @@ use std::fs;
 use std::io::Write;
 use std::path::{Path, PathBuf};
 
-use chrono::Utc;
 use serde_json::json;
 
 use crate::error::{Result, SkillManagerError};
@@ -279,7 +278,7 @@ fn migrate_v0_backups(paths: &LayoutPaths, result: &mut LayoutMigrationResult) -
         write_synced_file(&staged_raw, &bytes)?;
         let metadata = serde_json::to_vec_pretty(&json!({
             "id": &id,
-            "created_at": Utc::now(),
+            "created_at": crate::timestamp::rfc3339(time::UtcDateTime::now()),
             "reason": "legacy-v0-migration",
             "original_path": &source,
             "present": true,
@@ -540,6 +539,17 @@ mod tests {
 
         let first = migrate(&paths).unwrap_or_else(|error| unreachable!("{error}"));
         let record = paths.backups.join("legacy-skill-manager-config-json");
+        let metadata: serde_json::Value = serde_json::from_slice(
+            &std::fs::read(record.join("metadata.json"))
+                .unwrap_or_else(|error| unreachable!("{error}")),
+        )
+        .unwrap_or_else(|error| unreachable!("{error}"));
+        let backup: crate::config::BackupMetadata = serde_json::from_value(metadata.clone())
+            .unwrap_or_else(|error| unreachable!("{error}"));
+        assert_eq!(
+            metadata["created_at"],
+            crate::timestamp::rfc3339(backup.created_at)
+        );
         assert_eq!(first.migrated.len(), 1);
         assert!(!source.exists());
         assert_eq!(
